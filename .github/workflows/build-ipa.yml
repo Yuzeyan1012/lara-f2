@@ -1,0 +1,23 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build unsigned IPA
+        run: bash ipabuild.sh
+      - name: Hash IPA
+        run: |
+          ls -l lara.ipa
+          shasum -a 256 lara.ipa | tee SHA256SUMS.txt
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lara-unsigned-ipa
+          path: |
+            lara.ipa
+            SHA256SUMS.txt
